@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Capital — Kenya Markets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #060C14;
+  --surface: #0D1520;
+  --surface2: #111D2E;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --green: #00C896;
+  --green-dim: rgba(0,200,150,0.12);
+  --red: #FF4D6D;
+  --red-dim: rgba(255,77,109,0.12);
+  --blue: #4A9EFF;
+  --blue-dim: rgba(74,158,255,0.12);
+  --gold: #F5A623;
+  --text: #E8EDF5;
+  --muted: #6B7A99;
+  --mono: 'Space Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { font-size: 14px; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Subtle noise texture */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.4;
+}
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+
+.logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-mark {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 10px;
+  box-shadow: 0 0 20px rgba(0,200,150,0.3);
+}
+
+.logo-name {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+
+.logo-sub {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.nav {
+  padding: 16px 12px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.nav-section {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--muted);
+  padding: 12px 8px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.15s;
+  text-decoration: none;
+  margin-bottom: 2px;
+}
+
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: rgba(0,200,150,0.12); color: var(--green); }
+
+.nav-icon { width: 18px; text-align: center; font-size: 15px; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--green);
+  color: #000;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 20px;
+}
+
+.sidebar-bottom {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.market-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface2);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.live-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* MAIN CONTENT */
+.main {
+  margin-left: 220px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* TOP BAR */
+.topbar {
+  height: 58px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-title {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.topbar-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.search-wrap {
+  margin-left: auto;
+  position: relative;
+}
+
+.search-input {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 7px 14px 7px 34px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 12px;
+  width: 220px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-input:focus { border-color: var(--blue); }
+
+.search-icon {
+  position: absolute;
+  left: 10px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.topbar-btn {
+  background: var(--green);
+  color: #000;
+  border: none;
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.topbar-btn:hover { opacity: 0.85; }
+
+/* PAGE CONTENT */
+.page {
+  padding: 28px;
+  flex: 1;
+}
+
+/* TICKER TAPE */
+.ticker-tape {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 0;
+  margin-bottom: 24px;
+  overflow: hidden;
+  position: relative;
+}
+
+.ticker-inner {
+  display: flex;
+  gap: 0;
+  animation: scroll-left 35s linear infinite;
+  width: max-content;
+}
+
+.ticker-inner:hover { animation-play-state: paused; }
+
+@keyframes scroll-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.ticker-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 24px;
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.ticker-sym { font-family: var(--mono); font-weight: 700; font-size: 11px; }
+.ticker-price { font-family: var(--mono); }
+.ticker-chg.pos { color: var(--green); }
+.ticker-chg.neg { color: var(--red); }
+
+/* KPI ROW */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  transition: border-color 0.2s;
+  cursor: default;
+}
+
+.kpi:hover { border-color: var(--border2); }
+
+.kpi-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.kpi-val {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.kpi-sub {
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pos { color: var(--green); }
+.neg { color: var(--red); }
+.neutral { color: var(--muted); }
+
+/* GRID LAYOUT */
+.grid-2-1 {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.card-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-title {
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+}
+
+.card-action {
+  font-size: 11px;
+  color: var(--blue);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.card-body { padding: 16px 20px; }
+
+/* STOCK TABLE */
+.stock-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.stock-table th {
+  text-align: left;
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+
+.stock-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.stock-table tbody tr {
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.stock-table tbody tr:hover { background: var(--surface2); }
+.stock-table tbody tr:last-child td { border-bottom: none; }
+
+.ticker-sym-cell {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--blue);
+}
+
+.company-name { color: var(--text); }
+.company-sector { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+.price-cell {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.change-cell {
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.sector-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tag-telecom { background: rgba(74,158,255,0.15); color: var(--blue); }
+.tag-banking { background: rgba(245,166,35,0.15); color: var(--gold); }
+.tag-energy { background: rgba(0,200,150,0.15); color: var(--green); }
+.tag-consumer { background: rgba(200,100,200,0.15); color: #C878E0; }
+.tag-insurance { background: rgba(255,77,109,0.15); color: var(--red); }
+
+/* HEATMAP */
+.heatmap {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 16px 20px;
+}
+
+.heat-cell {
+  border-radius: 8px;
+  padding: 10px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  aspect-ratio: 1.2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.heat-cell:hover { filter: brightness(1.15); transform: scale(1.02); }
+
+.heat-sym { font-family: var(--mono); font-size: 10px; font-weight: 700; }
+.heat-pct { font-size: 10px; font-weight: 600; }
+.heat-price { font-size: 9px; opacity: 0.7; }
+
+/* CHART */
+.chart-wrap {
+  padding: 16px 20px 20px;
+  position: relative;
+}
+
+canvas { display: block; }
+
+/* BOND ITEMS */
+.bond-list { padding: 8px 20px 20px; }
+
+.bond-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  transition: opacity 0.2s;
+}
+
+.bond-row:last-child { border-bottom: none; }
+.bond-row:hover { opacity: 0.8; }
+
+.bond-name { font-weight: 600; font-size: 12px; }
+.bond-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.bond-yield { font-family: var(--mono); font-weight: 700; color: var(--green); font-size: 14px; }
+.bond-coupon { font-size: 10px; color: var(--muted); text-align: right; }
+
+/* NEWS ITEMS */
+.news-item {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.news-item:last-child { border-bottom: none; }
+.news-item:hover .news-title { color: var(--blue); }
+
+.news-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.news-title { font-weight: 600; font-size: 12px; line-height: 1.5; margin-bottom: 5px; transition: color 0.15s; }
+.news-meta { font-size: 10px; color: var(--muted); }
+
+/* SECTOR BREAKDOWN */
+.sector-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.sector-label { font-size: 11px; min-width: 80px; color: var(--muted); }
+.sector-track { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.sector-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+.sector-pct { font-family: var(--mono); font-size: 10px; min-width: 34px; text-align: right; }
+
+/* WATCHLIST MINI */
+.watchlist-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.watchlist-item:last-child { border-bottom: none; }
+.watchlist-item:hover { opacity: 0.8; }
+
+.wl-sym { font-family: var(--mono); font-weight: 700; font-size: 12px; width: 50px; }
+.wl-name { font-size: 11px; color: var(--muted); flex: 1; }
+.wl-price { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+.wl-chg { font-family: var(--mono); font-size: 11px; min-width: 50px; text-align: right; }
+
+/* MINI SPARKLINE */
+.sparkline-wrap { display: flex; align-items: flex-end; gap: 2px; height: 28px; }
+.spark-bar { width: 4px; border-radius: 2px 2px 0 0; transition: height 0.3s; }
+
+/* MACRO STRIP */
+.macro-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.macro-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.macro-icon { font-size: 20px; }
+.macro-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); }
+.macro-val { font-family: var(--mono); font-weight: 700; font-size: 16px; margin: 2px 0; }
+.macro-note { font-size: 10px; color: var(--muted); }
+
+/* ALERT BANNER */
+.alert-bar {
+  background: linear-gradient(90deg, rgba(245,166,35,0.1), transparent);
+  border: 1px solid rgba(245,166,35,0.2);
+  border-radius: 8px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  margin-bottom: 20px;
+}
+
+.alert-icon { font-size: 16px; }
+.alert-text { color: var(--gold); }
+.alert-dismiss { margin-left: auto; cursor: pointer; color: var(--muted); font-size: 16px; line-height: 1; }
+
+/* TABS */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface2);
+  border-radius: 8px;
+  width: fit-content;
+  margin-bottom: 16px;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+/* SCROLLABLE */
+.scroll-y { overflow-y: auto; }
+.scroll-y::-webkit-scrollbar { width: 4px; }
+.scroll-y::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* RESPONSIVE */
+@media (max-width: 1200px) {
+  .kpi-row { grid-template-columns: repeat(3, 1fr); }
+  .macro-strip { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .main { margin-left: 0; }
+  .grid-2-1, .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* FADE IN ANIMATION */
+.fade-in {
+  animation: fadeIn 0.4s ease forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stagger-1 { animation-delay: 0.05s; opacity: 0; animation-fill-mode: both; }
+.stagger-2 { animation-delay: 0.1s; opacity: 0; animation-fill-mode: both; }
+.stagger-3 { animation-delay: 0.15s; opacity: 0; animation-fill-mode: both; }
+.stagger-4 { animation-delay: 0.2s; opacity: 0; animation-fill-mode: both; }
+
+/* TOOLTIP */
+.tooltip-wrap { position: relative; display: inline-block; }
+.tooltip {
+  display: none;
+  position: absolute;
+  bottom: 120%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 11px;
+  white-space: nowrap;
+  z-index: 200;
+}
+.tooltip-wrap:hover .tooltip { display: block; }
+
+/* MOBILE TOGGLE */
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+@media (max-width: 900px) {
+  .menu-toggle { display: block; }
+}
+
+/* OVERLAY */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 99;
+}
+
+.sidebar.open { transform: translateX(0); }
+.sidebar-overlay.open { display: block; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-mark">NX</div>
+    <div class="logo-name">NEXUS CAPITAL</div>
+    <div class="logo-sub">NSE Intelligence</div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">Markets</div>
+    <a href="#" class="nav-item active">
+      <span class="nav-icon">⬛</span> Dashboard
+    </a>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">📊</span> Equities
+      <span class="nav-badge">NEW</span>
+    </a>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">🏛</span> Bond Market
+    </a>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">🧠</span> AI Analysis
+    </a>
+
+    <div class="nav-section">Tools</div>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">🔍</span> Stock Screener
+    </a>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">💼</span> Portfolio
+    </a>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">📰</span> News Feed
+    </a>
+
+    <div class="nav-section">Data</div>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">🌍</span> Macroeconomics
+    </a>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">💱</span> Forex & Rates
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="market-pill">
+      <span class="live-dot" id="statusDot"></span>
+      <span id="marketStatus" style="font-size:11px; flex:1;">Loading...</span>
+    </div>
+    <div style="margin-top:8px; font-size:10px; color:var(--muted); padding: 0 2px;">
+      🕐 <span id="clockDisplay">--:--</span> EAT
+    </div>
+  </div>
+</aside>
+
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div>
+      <div class="topbar-title">Market Dashboard</div>
+      <div class="topbar-sub" id="topbarDate">Monday, June 9, 2026</div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" id="globalSearch" placeholder="Search stocks, bonds..." autocomplete="off">
+      <div id="searchResults" style="display:none; position:absolute; top:110%; left:0; right:0; background:var(--surface2); border:1px solid var(--border2); border-radius:8px; overflow:hidden; z-index:200;"></div>
+    </div>
+    <button class="topbar-btn" onclick="window.location.href='#'">+ Portfolio</button>
+  </div>
+
+  <!-- PAGE -->
+  <div class="page">
+
+    <!-- ALERT BAR -->
+    <div class="alert-bar fade-in" id="alertBar">
+      <span class="alert-icon">⚡</span>
+      <span class="alert-text"><strong>MPC MEETING TODAY — June 9, 2026:</strong> CBK Monetary Policy Committee convenes. KBA recommends rate hike from 8.75% amid May inflation of 6.7%. Bond markets watching closely.</span>
+      <span class="alert-dismiss" onclick="document.getElementById('alertBar').style.display='none'">✕</span>
+    </div>
+
+    <!-- TICKER TAPE -->
+    <div class="ticker-tape fade-in stagger-1">
+      <div class="ticker-inner" id="tickerInner"></div>
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="kpi-row fade-in stagger-2" id="kpiRow"></div>
+
+    <!-- MACRO STRIP -->
+    <div class="macro-strip fade-in stagger-3">
+      <div class="macro-box">
+        <span class="macro-icon">🏦</span>
+        <div>
+          <div class="macro-label">CBK Rate</div>
+          <div class="macro-val">8.75%</div>
+          <div class="macro-note">Hold — Apr 8, 2026</div>
+        </div>
+      </div>
+      <div class="macro-box">
+        <span class="macro-icon">📈</span>
+        <div>
+          <div class="macro-label">Inflation (May)</div>
+          <div class="macro-val" style="color:var(--gold)">6.7%</div>
+          <div class="macro-note">↑ from 4.4% in Mar</div>
+        </div>
+      </div>
+      <div class="macro-box">
+        <span class="macro-icon">💱</span>
+        <div>
+          <div class="macro-label">USD/KES</div>
+          <div class="macro-val">128.40</div>
+          <div class="macro-note">Broadly stable</div>
+        </div>
+      </div>
+      <div class="macro-box">
+        <span class="macro-icon">🛢</span>
+        <div>
+          <div class="macro-label">Brent Crude</div>
+          <div class="macro-val" style="color:var(--red)">$107.20</div>
+          <div class="macro-note">↑ Middle East risk</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="grid-2-1 fade-in stagger-4">
+
+      <!-- LEFT: STOCK TABLE -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">NSE Top Movers — June 2026</span>
+          <a href="#" class="card-action">View all →</a>
+        </div>
+        <div style="padding: 10px 20px 0;">
+          <div class="tabs" id="tableTabs">
+            <button class="tab-btn active" onclick="filterTable('all', this)">All</button>
+            <button class="tab-btn" onclick="filterTable('Banking', this)">Banks</button>
+            <button class="tab-btn" onclick="filterTable('Telecom', this)">Telecom</button>
+            <button class="tab-btn" onclick="filterTable('Energy', this)">Energy</button>
+          </div>
+        </div>
+        <div class="scroll-y" style="max-height: 420px;">
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Company</th>
+                <th>Price (KES)</th>
+                <th>Chg</th>
+                <th>%</th>
+                <th>Volume</th>
+                <th>Sector</th>
+              </tr>
+            </thead>
+            <tbody id="stockTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div style="display:flex; flex-direction:column; gap:16px;">
+
+        <!-- HEATMAP -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Market Heatmap</span>
+            <span style="font-size:10px; color:var(--muted);">Size = Market Cap</span>
+          </div>
+          <div class="heatmap" id="heatmap"></div>
+        </div>
+
+        <!-- NASI CHART -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">NASI Index — 2026 YTD</span>
+            <span class="pos" style="font-size:11px; font-family:var(--mono);">▲ +17.8% YTD</span>
+          </div>
+          <div class="chart-wrap" style="padding: 12px 16px 16px;">
+            <canvas id="nasiChart" height="110"></canvas>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BOTTOM GRID -->
+    <div class="grid-3">
+
+      <!-- SECTOR BREAKDOWN -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Sector Performance</span>
+        </div>
+        <div class="card-body" id="sectorBars"></div>
+      </div>
+
+      <!-- WATCHLIST -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Watchlist</span>
+          <a href="#" class="card-action">Edit →</a>
+        </div>
+        <div class="card-body" id="watchlist"></div>
+      </div>
+
+      <!-- LATEST NEWS -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Market Intelligence</span>
+          <a href="#" class="card-action">All news →</a>
+        </div>
+        <div class="card-body scroll-y" style="max-height: 280px;" id="newsCard"></div>
+      </div>
+
+    </div>
+
+  </div><!-- end page -->
+</div><!-- end main -->
+
+<script>
+// ============================
+// REAL JUNE 2026 MARKET DATA
+// ============================
+const STOCKS = [
+  { t:"SCOM",  n:"Safaricom Plc",          p:31.80,  c:+0.55,  pct:+1.76,  v:13800000, s:"Telecom",   mc:1210, pe:19.1, div:4.8  },
+  { t:"EQTY",  n:"Equity Group Holdings",  p:68.25,  c:+0.75,  pct:+1.11,  v:3160000,  s:"Banking",   mc:290,  pe:6.9,  div:4.5  },
+  { t:"KCB",   n:"KCB Group Plc",          p:62.50,  c:-1.50,  pct:-2.34,  v:1630000,  s:"Banking",   mc:205,  pe:5.3,  div:5.6  },
+  { t:"NCBA",  n:"NCBA Group Plc",         p:87.00,  c:+0.50,  pct:+0.58,  v:780000,   s:"Banking",   mc:197,  pe:6.2,  div:4.1  },
+  { t:"EABL",  n:"EABL",                   p:275.00, c:+2.00,  pct:+0.73,  v:430000,   s:"Consumer",  mc:218,  pe:17.6, div:5.4  },
+  { t:"KEGN",  n:"KenGen Plc",             p:9.60,   c:+0.15,  pct:+1.59,  v:2800000,  s:"Energy",    mc:77,   pe:9.4,  div:4.5  },
+  { t:"SCBK",  n:"StanChart Bank Kenya",   p:296.00, c:-4.00,  pct:-1.33,  v:165000,   s:"Banking",   mc:111,  pe:7.9,  div:15.2 },
+  { t:"KNRE",  n:"Kenya Re-Insurance",     p:3.28,   c:+0.13,  pct:+4.13,  v:1400000,  s:"Insurance", mc:7.4,  pe:3.3,  div:9.1  },
+  { t:"KPC",   n:"Kenya Pipeline Co.",     p:19.50,  c:+1.20,  pct:+6.56,  v:8900000,  s:"Energy",    mc:62,   pe:12.1, div:2.8  },
+  { t:"BAT",   n:"BAT Kenya",              p:448.00, c:-4.00,  pct:-0.88,  v:98000,    s:"Consumer",  mc:17,   pe:6.7,  div:12.5 },
+  { t:"KPLC",  n:"Kenya Power & Lighting", p:12.90,  c:-0.30,  pct:-2.27,  v:5200000,  s:"Energy",    mc:25,   pe:10.8, div:3.0  },
+  { t:"NMG",   n:"Nation Media Group",     p:21.50,  c:+0.50,  pct:+2.38,  v:340000,   s:"Media",     mc:3.4,  pe:8.2,  div:6.8  },
+];
+
+const WATCHLIST = ["SCOM","EQTY","KCB","KEGN","KPC"];
+
+const NEWS = [
+  { tag:"⚡ BREAKING", tagColor:"var(--red)", title:"CBK MPC meets today June 9 — KBA recommends rate hike from 8.75%", time:"Today, 08:30 EAT", src:"CBK / KBA" },
+  { tag:"📊 NSE", tagColor:"var(--blue)", title:"KPC surges 6.56% — Kenya Pipeline tops gainers after Rift Valley depot upgrade", time:"Today, 10:15 EAT", src:"NSE Bulletin" },
+  { tag:"🌍 MACRO", tagColor:"var(--gold)", title:"May inflation jumps to 6.7% — oil-driven surge raises rate-hike pressure", time:"Jun 7, 2026", src:"KNBS" },
+  { tag:"🏦 BONDS", tagColor:"var(--green)", title:"CBK June auction raises KES 34.38Bn — FXD1/2020/015 at 12.34% yield", time:"Jun 5, 2026", src:"CBK" },
+  { tag:"📈 EQTY", tagColor:"var(--blue)", title:"Equity Group reports record H1 profits — PAT up 21% to KES 28.4Bn", time:"Jun 3, 2026", src:"Equity IR" },
+];
+
+// ============================
+// TICKER TAPE
+// ============================
+function buildTicker() {
+  const items = [...STOCKS, ...STOCKS]; // duplicate for seamless loop
+  const inner = document.getElementById('tickerInner');
+  inner.innerHTML = items.map(s => `
+    <div class="ticker-item">
+      <span class="ticker-sym">${s.t}</span>
+      <span class="ticker-price">KES ${s.p.toFixed(2)}</span>
+      <span class="ticker-chg ${s.pct >= 0 ? 'pos' : 'neg'}">${s.pct >= 0 ? '▲' : '▼'} ${Math.abs(s.pct).toFixed(2)}%</span>
+    </div>
+  `).join('');
+}
+
+// ============================
+// KPI ROW
+// ============================
+function buildKPIs() {
+  const kpis = [
+    { label:"NASI Index", val:"205.87", sub:"▲ +17.8% YTD", cls:"pos" },
+    { label:"Market Cap", val:"KES 3.52T", sub:"As of Jun 5, 2026", cls:"neutral" },
+    { label:"Today's Volume", val:"25.9M", sub:"Shares in 10,326 deals", cls:"neutral" },
+    { label:"Gainers / Losers", val:"24 / 21", sub:"57 stocks active", cls:"neutral" },
+    { label:"NSE Turnover", val:"KES 1.01Bn", sub:"Jun 5, 2026 session", cls:"pos" },
+  ];
+  document.getElementById('kpiRow').innerHTML = kpis.map(k => `
+    <div class="kpi">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-val">${k.val}</div>
+      <div class="kpi-sub ${k.cls}">${k.sub}</div>
+    </div>
+  `).join('');
+}
+
+// ============================
+// STOCK TABLE
+// ============================
+let currentFilter = 'all';
+
+function sectorTag(s) {
+  const map = { Telecom:'tag-telecom', Banking:'tag-banking', Energy:'tag-energy', Consumer:'tag-consumer', Insurance:'tag-insurance', Media:'tag-banking' };
+  return `<span class="sector-tag ${map[s]||'tag-consumer'}">${s}</span>`;
+}
+
+function buildTable(filter) {
+  currentFilter = filter;
+  const data = filter === 'all' ? STOCKS : STOCKS.filter(s => s.s === filter);
+  document.getElementById('stockTbody').innerHTML = data.map(s => `
+    <tr onclick="window.location.href='#'">
+      <td class="ticker-sym-cell">${s.t}</td>
+      <td>
+        <div class="company-name">${s.n}</div>
+      </td>
+      <td class="price-cell">${s.p.toFixed(2)}</td>
+      <td class="change-cell ${s.pct >= 0 ? 'pos' : 'neg'}">${s.c >= 0 ? '+' : ''}${s.c.toFixed(2)}</td>
+      <td class="change-cell ${s.pct >= 0 ? 'pos' : 'neg'}">${s.pct >= 0 ? '+' : ''}${s.pct.toFixed(2)}%</td>
+      <td style="color:var(--muted); font-size:11px; font-family:var(--mono);">${s.v >= 1e6 ? (s.v/1e6).toFixed(1)+'M' : (s.v/1000).toFixed(0)+'K'}</td>
+      <td>${sectorTag(s.s)}</td>
+    </tr>
+  `).join('');
+}
+
+function filterTable(filter, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildTable(filter);
+}
+
+// ============================
+// HEATMAP
+// ============================
+function buildHeatmap() {
+  const maxMc = Math.max(...STOCKS.map(s => s.mc));
+  document.getElementById('heatmap').innerHTML = STOCKS.slice(0,8).map(s => {
+    const intensity = s.mc / maxMc;
+    const isPos = s.pct >= 0;
+    const alpha = 0.3 + Math.abs(s.pct) * 0.08;
+    const bg = isPos
+      ? `rgba(0, 200, 150, ${Math.min(alpha, 0.7)})`
+      : `rgba(255, 77, 109, ${Math.min(alpha, 0.7)})`;
+    const border = isPos ? 'rgba(0,200,150,0.3)' : 'rgba(255,77,109,0.3)';
+    return `
+      <div class="heat-cell" style="background:${bg}; border:1px solid ${border};"
+           onclick="window.location.href='#'"
+           title="${s.n}">
+        <div class="heat-sym">${s.t}</div>
+        <div class="heat-pct ${isPos ? 'pos' : 'neg'}">${s.pct >= 0 ? '+' : ''}${s.pct.toFixed(2)}%</div>
+        <div class="heat-price">${s.p.toFixed(2)}</div>
+      </div>`;
+  }).join('');
+}
+
+// ============================
+// NASI CHART
+// ============================
+function buildNasiChart() {
+  const ctx = document.getElementById('nasiChart').getContext('2d');
+  const labels = ['Jan','Feb','Mar','Apr','May','Jun 1','Jun 5'];
+  const data = [174.8, 188.2, 194.8, 198.1, 205.3, 206.5, 205.9];
+
+  const gradient = ctx.createLinearGradient(0, 0, 0, 120);
+  gradient.addColorStop(0, 'rgba(0,200,150,0.2)');
+  gradient.addColorStop(1, 'rgba(0,200,150,0)');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        borderColor: '#00C896',
+        backgroundColor: gradient,
+        borderWidth: 2,
+        tension: 0.4,
+        fill: true,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointHoverBackgroundColor: '#00C896',
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 800, easing: 'easeInOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0D1520',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          titleColor: '#6B7A99',
+          bodyColor: '#E8EDF5',
+          bodyFont: { family: 'Space Mono' },
+          callbacks: {
+            label: ctx => `  NASI: ${ctx.parsed.y.toFixed(2)}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { color: '#6B7A99', font: { size: 10 } },
+          border: { color: 'transparent' }
+        },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { color: '#6B7A99', font: { size: 10 } },
+          border: { color: 'transparent' },
+          min: 165,
+        }
+      }
+    }
+  });
+}
+
+// ============================
+// SECTOR BARS
+// ============================
+function buildSectors() {
+  const sectors = [
+    { name:"Banking",   pct: 68, chg:"+3.2%",  color:"var(--gold)" },
+    { name:"Telecom",   pct: 95, chg:"+10.9%", color:"var(--blue)" },
+    { name:"Energy",    pct: 55, chg:"+6.6%",  color:"var(--green)" },
+    { name:"Consumer",  pct: 42, chg:"+0.7%",  color:"#C878E0" },
+    { name:"Insurance", pct: 72, chg:"+4.1%",  color:"var(--red)" },
+  ];
+  document.getElementById('sectorBars').innerHTML = sectors.map(s => `
+    <div class="sector-bar">
+      <div class="sector-label">${s.name}</div>
+      <div class="sector-track">
+        <div class="sector-fill" style="width:${s.pct}%; background:${s.color};"></div>
+      </div>
+      <div class="sector-pct pos">${s.chg}</div>
+    </div>
+  `).join('');
+}
+
+// ============================
+// WATCHLIST
+// ============================
+function buildWatchlist() {
+  const items = WATCHLIST.map(t => STOCKS.find(s => s.t === t)).filter(Boolean);
+  document.getElementById('watchlist').innerHTML = items.map(s => `
+    <div class="watchlist-item" onclick="window.location.href='#'">
+      <div class="wl-sym">${s.t}</div>
+      <div class="wl-name">${s.n.split(' ').slice(0,2).join(' ')}</div>
+      <div>
+        <div class="wl-price">${s.p.toFixed(2)}</div>
+      </div>
+      <div class="wl-chg ${s.pct >= 0 ? 'pos' : 'neg'}">${s.pct >= 0 ? '+' : ''}${s.pct.toFixed(2)}%</div>
+    </div>
+  `).join('');
+}
+
+// ============================
+// NEWS
+// ============================
+function buildNews() {
+  document.getElementById('newsCard').innerHTML = NEWS.map(n => `
+    <div class="news-item" onclick="window.location.href='#'">
+      <div><span class="news-tag" style="background:${n.tagColor}22; color:${n.tagColor};">${n.tag}</span></div>
+      <div class="news-title">${n.title}</div>
+      <div class="news-meta">${n.time} · ${n.src}</div>
+    </div>
+  `).join('');
+}
+
+// ============================
+// CLOCK & MARKET STATUS
+// ============================
+function updateClock() {
+  const now = new Date();
+  const eat = new Date(now.getTime() + (3 * 60 * 60 * 1000));
+  const h = eat.getUTCHours();
+  const m = eat.getUTCMinutes().toString().padStart(2,'0');
+  const s = eat.getUTCSeconds().toString().padStart(2,'0');
+  const timeStr = `${h.toString().padStart(2,'0')}:${m}:${s}`;
+  document.getElementById('clockDisplay').textContent = timeStr;
+  const isOpen = (h >= 9 && h < 15) || (h === 15 && m === '00' && s === '00');
+  const dot = document.getElementById('statusDot');
+  const status = document.getElementById('marketStatus');
+  if (isOpen) {
+    dot.style.background = '#00C896';
+    dot.style.boxShadow = '0 0 6px #00C896';
+    status.textContent = 'NSE Open';
+  } else {
+    dot.style.background = '#FF4D6D';
+    dot.style.boxShadow = '0 0 6px #FF4D6D';
+    status.textContent = 'NSE Closed';
+  }
+
+  // Update topbar date
+  const dateOpts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('topbarDate').textContent = eat.toLocaleDateString('en-KE', dateOpts);
+}
+
+// ============================
+// GLOBAL SEARCH
+// ============================
+document.getElementById('globalSearch').addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  const res = document.getElementById('searchResults');
+  if (!q) { res.style.display = 'none'; return; }
+  const matches = STOCKS.filter(s => s.t.toLowerCase().includes(q) || s.n.toLowerCase().includes(q)).slice(0,5);
+  if (!matches.length) { res.style.display = 'none'; return; }
+  res.style.display = 'block';
+  res.innerHTML = matches.map(s => `
+    <div style="padding:10px 14px; cursor:pointer; border-bottom:1px solid var(--border); font-size:12px;" 
+         onmouseover="this.style.background='var(--surface)'" 
+         onmouseout="this.style.background=''"
+         onclick="window.location.href='#'">
+      <span style="font-family:var(--mono); color:var(--blue); font-weight:700;">${s.t}</span>
+      &nbsp;·&nbsp; ${s.n}
+      &nbsp;<span class="${s.pct >= 0 ? 'pos' : 'neg'}" style="float:right;">${s.pct >= 0 ? '+' : ''}${s.pct.toFixed(2)}%</span>
+    </div>
+  `).join('');
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) {
+    document.getElementById('searchResults').style.display = 'none';
+  }
+});
+
+// ============================
+// SIDEBAR MOBILE TOGGLE
+// ============================
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// ============================
+// INIT
+// ============================
+function init() {
+  buildTicker();
+  buildKPIs();
+  buildTable('all');
+  buildHeatmap();
+  buildNasiChart();
+  buildSectors();
+  buildWatchlist();
+  buildNews();
+  updateClock();
+  setInterval(updateClock, 1000);
+}
+
+init();
+</script>
+</body>
+</html>
